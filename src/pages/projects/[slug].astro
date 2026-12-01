@@ -1,0 +1,402 @@
+---
+import { portfolio, techIcons } from '../../data/portfolio';
+import type { LocalizedText, ProjectAbout } from '../../data/portfolio';
+import BaseHead from '../../components/BaseHead.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import { SITE_TITLE } from '../../consts';
+import { renderReadmeForRepo } from '../../lib/readme';
+import '../../styles/global.css';
+import '../../styles/github-markdown.css';
+
+interface ProjectView {
+	slug: string;
+	title: string;
+	description: LocalizedText;
+	techList: string[];
+	cover?: string;
+	repo: string;
+	demo?: string;
+	kind: 'project' | 'single-tech';
+	wip?: boolean;
+	about?: ProjectAbout;
+}
+
+export function getStaticPaths() {
+	const complete = portfolio.projects.map((project) => ({
+		params: { slug: project.slug },
+		props: {
+			slug: project.slug,
+			title: project.title,
+			wip: project.wip ?? false,
+			description: project.description,
+			techList: project.tech,
+			cover: project.cover,
+			repo: project.repo,
+			demo: project.demo,
+			kind: 'project' as const,
+			about: project.about,
+		},
+	}));
+	const single = portfolio.singleTech.map((item) => ({
+		params: { slug: item.slug },
+		props: {
+			slug: item.slug,
+			title: item.title,
+			description: item.description,
+			techList: [item.tech],
+			repo: item.repo,
+			kind: 'single-tech' as const,
+			about: item.about,
+		},
+	}));
+	return [...complete, ...single];
+}
+
+const project = Astro.props as ProjectView;
+const { title, description, techList, cover, repo, demo, kind, wip, about } = project;
+
+/** Contenido de respaldo (no técnico) si no se puede obtener el README del repo. */
+function buildFallbackMarkdown(p: ProjectView): string {
+	const lines: string[] = [`# ${p.title}`, '', p.description.es, ''];
+	const a = p.about;
+	if (a) {
+		lines.push(
+			'## ¿Qué problema resuelve?', '', a.problem.es, '',
+			'## ¿Para quién es?', '', a.audience.es, '',
+			'## ¿Cómo funciona?', '', a.howItWorks.es, '',
+			'## Puntos clave', '', ...a.highlights.es.map((item) => `- ${item}`), '',
+		);
+	}
+	lines.push(`[Ver el repositorio](${p.repo})`, '');
+	return lines.join('\n');
+}
+
+// README propio del repo, renderizado como hace GitHub (con imágenes/gifs y URLs reescritas).
+const readmeHtml = await renderReadmeForRepo(repo, buildFallbackMarkdown(project), {
+	token: import.meta.env.GITHUB_TOKEN,
+});
+
+const pageTitle = `${title} — About | ${SITE_TITLE}`;
+---
+
+<!doctype html>
+<html lang="es" data-lang="es">
+	<head>
+		<BaseHead title={pageTitle} description={about?.summary.es ?? description.es} />
+	</head>
+	<body>
+		<Header />
+		<main class="about-page">
+			<a class="back-link" href="/#projects">
+				<span data-lang-es>&larr; Volver a proyectos</span>
+				<span data-lang-en>&larr; Back to projects</span>
+			</a>
+
+			<article class="about-card">
+				{
+					cover && (
+						<div class="about-cover">
+							<img src={cover} alt={`Cover of ${title}`} />
+							<div class="cover-placeholder fallback" aria-hidden="true">
+								<span class="placeholder-text">{title.slice(0, 2).toUpperCase()}</span>
+							</div>
+						</div>
+					)
+				}
+
+				<header class="about-header">
+					<p class="kind-label">
+						{kind === 'project' ? (
+							<>
+								<span data-lang-es>&gt; Proyecto completo</span>
+								<span data-lang-en>&gt; Complete project</span>
+							</>
+						) : (
+							<>
+								<span data-lang-es>&gt; Proyecto de una sola tecnología</span>
+								<span data-lang-en>&gt; Single-technology project</span>
+							</>
+						)}
+					</p>
+					{wip && (
+						<span class="wip-badge">
+							<span data-lang-es>En desarrollo</span>
+							<span data-lang-en>In development</span>
+						</span>
+					)}
+					<h1 class="about-title">{title}</h1>
+					<div class="project-tech">
+						{techList.map((t) => (
+							<span class="tech-tag" data-label={t} role="img" aria-label={t} tabindex="0">
+								{techIcons[t] && <img src={techIcons[t]} alt="" loading="lazy" />}
+							</span>
+						))}
+					</div>
+				</header>
+
+				<div class="about-actions">
+					<a href={repo} target="_blank" rel="noopener noreferrer" class="action-btn repo">
+						<svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+						<span>GitHub</span>
+					</a>
+					{demo && (
+						<a href={demo} target="_blank" rel="noopener noreferrer" class="action-btn demo">
+							<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.2a.9.9 0 0 1 1.37-.77l8.1 5.3a.9.9 0 0 1 0 1.54l-8.1 5.3A.9.9 0 0 1 4.5 13.3V2.2z"/></svg>
+							<span>Demo</span>
+						</a>
+					)}
+				</div>
+
+				<section class="readme-section" aria-label={`README de ${title}`}>
+					<div class="readme markdown-body" set:html={readmeHtml} />
+				</section>
+
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<script>
+	// Auto-detect language from browser locale (igual que en la página principal)
+	(function() {
+		const browserLang = (navigator.language || navigator.languages?.[0] || 'es').toLowerCase();
+		const lang = browserLang.startsWith('es') ? 'es' : 'en';
+		document.documentElement.setAttribute('data-lang', lang);
+		document.documentElement.setAttribute('lang', lang === 'es' ? 'es' : 'en');
+	})();
+
+	// Si una portada no existe (o falla en conexiones móviles), mostramos el marcador de posición.
+	document.querySelectorAll<HTMLImageElement>('.about-cover img').forEach((img) => {
+		const markBroken = () => img.classList.add('is-broken');
+		img.addEventListener('error', markBroken);
+		if (img.complete && img.naturalWidth === 0) markBroken();
+	});
+
+	// Si un icono de tecnología falla, dejamos visible solo su nombre.
+	document.querySelectorAll<HTMLImageElement>('.tech-tag img').forEach((img) => {
+		const hideIcon = () => img.remove();
+		img.addEventListener('error', hideIcon);
+		if (img.complete && img.naturalWidth === 0) hideIcon();
+	});
+</script>
+
+<style>
+	.about-page {
+		max-width: 960px;
+		margin: 0 auto;
+		padding: calc(var(--header-height) + 2em) 1em 4em;
+		padding: calc(var(--header-height) + 2em) max(1em, env(safe-area-inset-right)) calc(4em + env(safe-area-inset-bottom)) max(1em, env(safe-area-inset-left));
+	}
+	.back-link {
+		display: inline-block;
+		margin-bottom: 1.5em;
+		color: var(--text-dim);
+		font-size: 0.9em;
+		font-family: "Courier New", Courier, monospace;
+	}
+	.back-link:hover {
+		color: var(--text-bright);
+		text-decoration: none;
+	}
+	.about-card {
+		border: 1px solid var(--border);
+		background: var(--bg-card);
+		overflow: hidden;
+	}
+	.about-cover {
+		width: 100%;
+		height: 240px;
+		overflow: hidden;
+		position: relative;
+		border-bottom: 1px solid var(--border);
+	}
+	.about-cover img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+	.about-cover img.is-broken {
+		display: none;
+	}
+	.about-cover img.is-broken + .cover-placeholder.fallback {
+		display: flex;
+	}
+	.cover-placeholder {
+		width: 100%;
+		height: 100%;
+		background: var(--bg);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.cover-placeholder.fallback {
+		display: none;
+		position: absolute;
+		inset: 0;
+	}
+	.placeholder-text {
+		font-size: 2em;
+		font-weight: 700;
+		color: var(--border);
+		font-family: "Courier New", Courier, monospace;
+		letter-spacing: 0.1em;
+	}
+	.about-header {
+		padding: 1.8em 1.8em 1.4em;
+		border-bottom: 1px solid var(--border);
+	}
+	.kind-label {
+		font-size: 0.85em;
+		color: var(--text-dim);
+		margin: 0 0 0.6em 0;
+		font-family: "Courier New", Courier, monospace;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+	.wip-badge {
+		display: inline-block;
+		margin: 0 0 0.8em 0;
+		padding: 0.25em 0.6em;
+		font-size: 0.7em;
+		font-weight: 700;
+		font-family: "Courier New", Courier, monospace;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--bg);
+		background: var(--text-bright);
+		border: 1px solid var(--text-bright);
+	}
+	.about-title {
+		font-size: 1.8em;
+		margin: 0 0 0.6em 0;
+		color: var(--text-bright);
+		font-family: "Courier New", Courier, monospace;
+	}
+	.project-tech {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4em;
+	}
+	.tech-tag {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+		width: 34px;
+		height: 34px;
+		background: var(--bg);
+		border: 1px solid var(--border);
+		color: var(--text-dim);
+		font-family: "Courier New", Courier, monospace;
+		font-size: 0.75em;
+	}
+	.tech-tag img {
+		display: block;
+		width: 18px;
+		height: 18px;
+		filter: grayscale(100%) brightness(0) invert(1);
+		opacity: 0.75;
+		transition: opacity 0.2s, filter 0.2s;
+	}
+	.tech-tag:hover img,
+	.tech-tag:focus img {
+		opacity: 1;
+		filter: grayscale(0%);
+	}
+	.tech-tag::after {
+		content: attr(data-label);
+		position: absolute;
+		bottom: calc(100% + 6px);
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 0.25em 0.5em;
+		background: var(--text-bright);
+		color: var(--bg);
+		font-size: 0.7em;
+		white-space: nowrap;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition: opacity 0.15s;
+		z-index: 10;
+	}
+	.tech-tag:hover::after,
+	.tech-tag:focus::after {
+		opacity: 1;
+		visibility: visible;
+	}
+	.readme-section {
+		padding: 1.8em;
+	}
+	.readme {
+		max-width: 100%;
+	}
+	.about-actions {
+		display: flex;
+		border-bottom: 1px solid var(--border);
+	}
+	.action-btn {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5em;
+		padding: 0.8em;
+		text-decoration: none;
+		font-size: 0.85em;
+		font-family: "Courier New", Courier, monospace;
+		transition: all 0.2s;
+		min-height: 48px;
+	}
+	.action-btn + .action-btn {
+		border-left: 1px solid var(--border);
+	}
+	.action-btn.repo {
+		background: var(--bg-card);
+		color: var(--text-dim);
+	}
+	.action-btn.repo:hover {
+		background: var(--bg);
+		color: var(--text-bright);
+		text-decoration: none;
+	}
+	.action-btn.demo {
+		background: var(--bg-card);
+		color: var(--text-bright);
+		font-weight: 700;
+	}
+	.action-btn.demo:hover {
+		background: var(--text-bright);
+		color: var(--bg);
+		text-decoration: none;
+	}
+	[data-lang-es],
+	[data-lang-en] {
+		display: inline;
+	}
+	html[data-lang="en"] [data-lang-es] {
+		display: none;
+	}
+	html[data-lang="es"] [data-lang-en] {
+		display: none;
+	}
+	@media (max-width: 600px) {
+		.about-header {
+			padding-left: 1.15em;
+			padding-right: 1.15em;
+		}
+		.readme-section {
+			padding-left: 1.15em;
+			padding-right: 1.15em;
+		}
+		.about-cover {
+			height: 180px;
+		}
+		.about-title {
+			font-size: 1.4em;
+		}
+	}
+</style>

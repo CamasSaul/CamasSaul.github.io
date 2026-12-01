@@ -1,3 +1,21 @@
+export interface LocalizedText {
+  es: string;
+  en: string;
+}
+
+export interface ProjectAbout {
+  /** Qué es el proyecto, en lenguaje sencillo (documentación no técnica). */
+  summary: LocalizedText;
+  /** Qué problema resuelve. */
+  problem: LocalizedText;
+  /** Para quién es / cómo se usa. */
+  audience: LocalizedText;
+  /** Cómo funciona, sin tecnicismos. */
+  howItWorks: LocalizedText;
+  /** Puntos clave, sin tecnicismos. */
+  highlights: { es: string[]; en: string[] };
+}
+
 export const portfolio = {
   name: "Camas Saul",
   role: {
@@ -115,69 +133,146 @@ export const portfolio = {
   ],
   projects: [
     {
-      title: "API Gateway",
+      title: "Car Data Pipeline",
+      slug: "car-data-pipeline",
       description: {
-        es: "Gateway de APIs con autenticación JWT, rate limiting y enrutamiento dinámico.",
-        en: "API Gateway with JWT authentication, rate limiting, and dynamic routing.",
+        es: "Pipeline de datos con scraping web, procesamiento con LLM y dashboard para analisis.",
+        en: "Data pipeline with data scraping, LLM processing and a dashboard for analysis.",
       },
-      tech: ["Node.js", "Redis", "Docker"],
-      cover: "/projects/api-gateway.jpg",
-      repo: "https://github.com/CamasSaul/api-gateway",
+      tech: ["Python", "Redis", "PostgreSQL", "Docker", "Ollama"],
+      cover: "/projects/data_pipeline.png",
+      repo: "https://github.com/CamasSaul/CarDataPipeline",
       demo: "https://api-gateway-demo.com",
+      about: {
+        summary: {
+          es: "Data Pipeline es un sistema que recopila información automáticamente de páginas web, la procesa con inteligencia artificial mediante modelos de lenguaje y la presenta en un panel visual para analizarla. Todo el proceso ocurre sin intervención manual, de principio a fin.",
+          en: "Data Pipeline is a system that automatically collects information from websites, processes it with artificial intelligence using language models, and presents it in a visual dashboard for analysis. The whole process runs without manual intervention, end to end.",
+        },
+        problem: {
+          es: "Recopilar datos de varias webs a mano es lento, propenso a errores y difícil de repetir. La información suele llegar sin estructura y en formatos distintos, lo que dificulta sacar conclusiones. Este proyecto automatiza la recopilación, ordena la información y la prepara para el análisis.",
+          en: "Collecting data from multiple websites by hand is slow, error-prone and hard to repeat. Information often arrives unstructured and in different formats, which makes it hard to draw conclusions. This project automates collection, organizes the information and prepares it for analysis.",
+        },
+        audience: {
+          es: "Es útil para cualquier persona o equipo que necesite vigilar información pública, comparar fuentes o generar informes recurrentes sin hacer trabajo manual. El panel permite revisar los resultados sin leer código; los detalles técnicos y la configuración están en el repositorio.",
+          en: "It is useful for anyone who needs to monitor public information, compare sources or generate recurring reports without doing manual work. The dashboard lets you review results without reading code; technical details and configuration live in the repository.",
+        },
+        howItWorks: {
+          es: "El proceso se organiza en tres etapas encadenadas. Primero se recopila información recorriendo páginas web y extrayendo su contenido; después un modelo de lenguaje ordena y enriquece ese contenido; finalmente los resultados se guardan de forma ordenada y se muestran en un panel de análisis.",
+          en: "The process is organized into three chained stages. First, information is collected by crawling web pages and extracting their content; then a language model organizes and enriches that content; finally the results are stored in an orderly way and shown in an analysis dashboard.",
+        },
+        highlights: {
+          es: [
+            "Recopila información de páginas web automáticamente.",
+            "Procesa el contenido con modelos de lenguaje (IA).",
+            "Guarda los datos de forma ordenada para analizarlos.",
+            "Presenta los resultados en un panel de análisis.",
+          ],
+          en: [
+            "Automatically collects information from web pages.",
+            "Processes content with language models (AI).",
+            "Stores data in an orderly way for analysis.",
+            "Presents results in an analysis dashboard.",
+          ],
+        },
+      },
     },
     {
-      title: "Task Manager",
-      description: {
-        es: "Servicio de gestión de tareas con colas asíncronas y notificaciones en tiempo real.",
-        en: "Task management service with async queues and real-time notifications.",
-      },
-      tech: ["Python", "FastAPI", "PostgreSQL"],
+      title: "Job Scraper",
       cover: "/projects/task-manager.jpg",
-      repo: "https://github.com/CamasSaul/task-manager",
-      demo: "https://task-manager-demo.com",
-    },
-    {
-      title: "Auth Service",
+      slug: "job-scraper",
+      wip: true,
       description: {
-        es: "Microservicio de autenticación con OAuth2, refresh tokens y soporte multi-tenant.",
-        en: "Authentication microservice with OAuth2, refresh tokens, and multi-tenant support.",
+        es: "Sistema de extracción de ofertas laborales de portales web populares para encontrar empleo en México.",
+        en: "A job listing scraper for popular job portals to find employment opportunities in Mexico.",
       },
-      tech: ["Java", "Spring Boot", "MongoDB"],
-      cover: "/projects/auth-service.jpg",
-      repo: "https://github.com/CamasSaul/auth-service",
-      demo: "https://auth-service-demo.com",
+      tech: ["Node.js", "Docker", "MySQL"],
+      repo: "https://github.com/CamasSaul",
     },
   ],
   singleTech: [
     {
-      title: "Automatización de tareas",
+      title: "Work Queues",
+      slug: "work-queues",
       description: {
-        es: "Script para limpiar datos y automatizar procesos repetitivos.",
-        en: "Script for cleaning data and automating repetitive tasks.",
-      },
-      tech: "Python",
-      repo: "https://github.com/CamasSaul/automatizacion-tareas",
-      demo: "https://automatizacion-tareas-demo.com",
-    },
-    {
-      title: "Caché de consultas",
-      description: {
-        es: "Utilidad ligera para acelerar consultas frecuentes.",
+        es: "Utilidad de gestion de colas de trabajo para sistemas con workers.",
         en: "Lightweight utility to speed up frequent queries.",
       },
       tech: "Redis",
       repo: "https://github.com/CamasSaul/cache-consultas",
-      demo: "https://cache-consultas-demo.com",
+      about: {
+        summary: {
+          es: "Work Queues es una utilidad ligera para gestionar colas de trabajo en sistemas que usan workers (procesos que ejecutan tareas en segundo plano). Permite organizar las tareas pendientes y repartirlas de forma ordenada entre varios trabajadores.",
+          en: "Work Queues is a lightweight utility for managing work queues in systems that use workers (background processes that run tasks). It organizes pending tasks and distributes them in an orderly way among several workers.",
+        },
+        problem: {
+          es: "Cuando hay muchas tareas pendientes y varios procesos trabajando a la vez, es fácil perder trabajo, ejecutarlo dos veces o perder el orden. Una cola coordina qué tarea toca en cada momento y quién la procesa.",
+          en: "When there are many pending tasks and several processes working at once, it is easy to lose work, run it twice or lose the order. A queue coordinates which task is next and who processes it.",
+        },
+        audience: {
+          es: "Pensado para sistemas con trabajadores en segundo plano que necesitan repartir trabajo de forma sencilla y fiable sin complicar la arquitectura.",
+          en: "Designed for systems with background workers that need to distribute work in a simple, reliable way without complicating the architecture.",
+        },
+        howItWorks: {
+          es: "Las tareas se añaden a una cola en orden. Cada worker toma la siguiente tarea disponible, la procesa y la marca como completada, de forma que el trabajo avanza sin pisarse entre procesos.",
+          en: "Tasks are added to a queue in order. Each worker takes the next available task, processes it and marks it as done, so work advances without processes stepping on each other.",
+        },
+        highlights: {
+          es: [
+            "Organiza tareas pendientes en una cola.",
+            "Reparte trabajo entre varios workers.",
+            "Controla el orden de ejecución.",
+            "Es ligera y fácil de integrar.",
+          ],
+          en: [
+            "Organizes pending tasks in a queue.",
+            "Distributes work among several workers.",
+            "Controls execution order.",
+            "Lightweight and easy to integrate.",
+          ],
+        },
+      },
     },
     {
       title: "Entorno reproducible",
+      slug: "entorno-reproducible",
       description: {
         es: "Imagen lista para levantar el entorno de desarrollo.",
         en: "Ready-to-use image for spinning up the development environment.",
       },
       tech: "Docker",
       repo: "https://github.com/CamasSaul/entorno-reproducible",
-      demo: "https://entorno-reproducible-demo.com",
+      about: {
+        summary: {
+          es: "Entorno reproducible es una imagen lista para levantar el entorno de desarrollo. En lugar de instalar y configurar todo a mano en cada máquina, se obtiene un entorno completo e idéntico con un solo paso.",
+          en: "Entorno reproducible is a ready-to-use image for spinning up the development environment. Instead of installing and configuring everything by hand on each machine, you get a complete, identical environment in a single step.",
+        },
+        problem: {
+          es: "El clásico 'en mi máquina funciona': cada persona tiene versiones y configuraciones distintas, y montar el entorno desde cero cuesta tiempo y provoca fallos. Empaquetar el entorno elimina esas diferencias.",
+          en: "The classic 'it works on my machine': everyone has different versions and configurations, and setting up the environment from scratch costs time and causes failures. Packaging the environment removes those differences.",
+        },
+        audience: {
+          es: "Pensado para equipos que quieren que todo el mundo trabaje exactamente con el mismo entorno y para que cualquier persona nueva pueda empezar a trabajar rápidamente.",
+          en: "Designed for teams that want everyone to work with exactly the same environment, and so anyone new can start working quickly.",
+        },
+        howItWorks: {
+          es: "Todo lo necesario (lenguajes, dependencias y configuración) viene empaquetado dentro de una imagen. Se levanta tal cual, sin modificar nada del sistema anfitrión, y el entorno es igual en cualquier máquina.",
+          en: "Everything needed (languages, dependencies and configuration) comes packaged inside an image. It is started as-is, without touching anything on the host system, and the environment is the same on any machine.",
+        },
+        highlights: {
+          es: [
+            "Entorno de desarrollo listo para usar.",
+            "Resultado idéntico en cualquier máquina.",
+            "No toca el sistema anfitrión.",
+            "Acelera la incorporación de nuevos miembros.",
+          ],
+          en: [
+            "Ready-to-use development environment.",
+            "Identical result on any machine.",
+            "Doesn't touch the host system.",
+            "Speeds up onboarding of new members.",
+          ],
+        },
+      },
     },
   ],
 };

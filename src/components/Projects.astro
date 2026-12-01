@@ -16,6 +16,12 @@ import { portfolio, techIcons } from '../data/portfolio';
 			{portfolio.projects.map((project) => (
 				<article class="project-card">
 					<div class="project-cover">
+						{project.wip && (
+							<span class="wip-badge">
+								<span data-lang-es>En desarrollo</span>
+								<span data-lang-en>In development</span>
+							</span>
+						)}
 						{project.cover && (
 							<img src={project.cover} alt={`Cover of ${project.title}`} loading="lazy" />
 						)}
@@ -42,18 +48,29 @@ import { portfolio, techIcons } from '../data/portfolio';
 							<svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
 							<span>GitHub</span>
 						</a>
-						<a href={project.demo} target="_blank" rel="noopener noreferrer" class="action-btn demo">
-							<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.2a.9.9 0 0 1 1.37-.77l8.1 5.3a.9.9 0 0 1 0 1.54l-8.1 5.3A.9.9 0 0 1 4.5 13.3V2.2z"/></svg>
-							<span>Demo</span>
+						<a href={`/projects/${project.slug}`} class="action-btn about">
+							<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm.9 3.5a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM6.4 6.7h1.8v6H6.4v-6z"/></svg>
+							<span>About</span>
 						</a>
+						{project.wip ? (
+							<button type="button" class="action-btn soon" disabled aria-disabled="true">
+								<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm0 14.5A6.5 6.5 0 1 1 8 1.5a6.5 6.5 0 0 1 0 13zm.75-10.25h-1.5v4.5l3.5 2.1.75-1.23-2.75-1.64V4.25z"/></svg>
+								<span>Demo Soon</span>
+							</button>
+						) : (
+							<a href={project.demo} target="_blank" rel="noopener noreferrer" class="action-btn demo">
+								<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.2a.9.9 0 0 1 1.37-.77l8.1 5.3a.9.9 0 0 1 0 1.54l-8.1 5.3A.9.9 0 0 1 4.5 13.3V2.2z"/></svg>
+								<span>Demo</span>
+							</a>
+						)}
 					</div>
 				</article>
 			))}
 		</div>
 
 		<h3 class="category-title">
-			<span data-lang-es>&gt; Productos de una sola tecnología </span>
-			<span data-lang-en>&gt; Single-technology products </span>
+			<span data-lang-es>&gt; Proyectos de una sola tecnología </span>
+			<span data-lang-en>&gt; Single-technology projects </span>
 		</h3>
 		<div class="projects-grid mini-grid">
 			{portfolio.singleTech.map((item) => (
@@ -75,9 +92,9 @@ import { portfolio, techIcons } from '../data/portfolio';
 							<svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
 							<span>GitHub</span>
 						</a>
-						<a href={item.demo} target="_blank" rel="noopener noreferrer" class="action-btn demo">
-							<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.2a.9.9 0 0 1 1.37-.77l8.1 5.3a.9.9 0 0 1 0 1.54l-8.1 5.3A.9.9 0 0 1 4.5 13.3V2.2z"/></svg>
-							<span>Demo</span>
+						<a href={`/projects/${item.slug}`} class="action-btn about">
+							<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm.9 3.5a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM6.4 6.7h1.8v6H6.4v-6z"/></svg>
+							<span>About</span>
 						</a>
 					</div>
 				</article>
@@ -329,13 +346,51 @@ import { portfolio, techIcons } from '../data/portfolio';
 		font-size: 0.85em;
 		font-family: "Courier New", Courier, monospace;
 		transition: all 0.2s;
+		border: 0;
+		background: var(--bg-card);
+		color: var(--text);
+	}
+	.action-btn + .action-btn {
+		border-left: 1px solid var(--border);
 	}
 	.action-btn.repo {
 		background: var(--bg-card);
 		color: var(--text-dim);
-		border-right: 1px solid var(--border);
 	}
 	.action-btn.repo:hover {
+		background: var(--bg);
+		color: var(--text-bright);
+		text-decoration: none;
+	}
+	.wip-badge {
+		display: inline-block;
+		position: absolute;
+		top: 0.6em;
+		left: 0.6em;
+		z-index: 2;
+		margin-bottom: 0.7em;
+		padding: 0.25em 0.6em;
+		font-size: 0.7em;
+		font-weight: 700;
+		font-family: "Courier New", Courier, monospace;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--bg);
+		background: var(--text-bright);
+		border: 1px solid var(--text-bright);
+	}
+	.action-btn.soon {
+		background: var(--bg-card);
+		color: var(--text-dim);
+		font-weight: 700;
+		cursor: not-allowed;
+		opacity: 0.7;
+	}
+	.action-btn.about {
+		background: var(--bg-card);
+		color: var(--text);
+	}
+	.action-btn.about:hover {
 		background: var(--bg);
 		color: var(--text-bright);
 		text-decoration: none;
