@@ -28,10 +28,15 @@ import { portfolio } from '../data/portfolio';
 
 <style>
 	.contact-section {
+		display: flex;
+		align-items: center;
+		/* Ocupa al menos el alto visible para que al saltar a #contact no se vea la sección anterior. */
+		min-height: calc(100vh - var(--header-height) - 12px);
 		padding: 2em 1em 3em;
 		padding: 2em max(1em, env(safe-area-inset-right)) 3em max(1em, env(safe-area-inset-left));
 	}
 	.contact-container {
+		width: 100%;
 		max-width: 680px;
 		margin: 0 auto;
 		text-align: center;

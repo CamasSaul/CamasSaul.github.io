@@ -3,6 +3,12 @@ export interface LocalizedText {
   en: string;
 }
 
+export interface Book {
+  title: string;
+  description: LocalizedText;
+  cover: string;
+}
+
 export interface ProjectAbout {
   /** Qué es el proyecto, en lenguaje sencillo (documentación no técnica). */
   summary: LocalizedText;
@@ -65,72 +71,8 @@ export const portfolio = {
       ],
     },
   ],
-  books: [
-    {
-      title: "Clean Code",
-      description: {
-        es: "Bases para escribir código legible, simple y mantenible.",
-        en: "Foundations for writing readable, simple and maintainable code.",
-      },
-      cover: "/books/clean-code.jpg",
-    },
-    {
-      title: "The Pragmatic Programmer",
-      description: {
-        es: "Hábitos y prácticas para desarrollar software con criterio.",
-        en: "Habits and practices for developing software with sound judgment.",
-      },
-      cover: "/books/pragmatic-programmer.jpg",
-    },
-    {
-      title: "Design Patterns",
-      description: {
-        es: "Patrones reutilizables para resolver problemas de diseño recurrentes.",
-        en: "Reusable patterns for solving recurring design problems.",
-      },
-      cover: "/books/design-patterns.jpg",
-    },
-    {
-      title: "Domain-Driven Design",
-      description: {
-        es: "Modelar el software alrededor del dominio del negocio.",
-        en: "Modeling software around the business domain.",
-      },
-      cover: "/books/domain-driven-design.jpg",
-    },
-    {
-      title: "Refactoring",
-      description: {
-        es: "Mejorar el diseño del código sin cambiar su comportamiento.",
-        en: "Improving code design without changing its behavior.",
-      },
-      cover: "/books/refactoring.jpg",
-    },
-    {
-      title: "Working Effectively with Legacy Code",
-      description: {
-        es: "Estrategias para entender, probar y modificar código heredado.",
-        en: "Strategies for understanding, testing and changing legacy code.",
-      },
-      cover: "/books/legacy-code.jpg",
-    },
-    {
-      title: "The Clean Coder",
-      description: {
-        es: "Disciplina, ética y profesionalismo en el desarrollo de software.",
-        en: "Discipline, ethics and professionalism in software development.",
-      },
-      cover: "/books/clean-coder.jpg",
-    },
-    {
-      title: "Microservices Patterns",
-      description: {
-        es: "Patrones para diseñar y operar arquitecturas de microservicios.",
-        en: "Patterns for designing and operating microservice architectures.",
-      },
-      cover: "/books/microservices-patterns.jpg",
-    },
-  ],
+  // Vacío a propósito: la sección de libros solo se muestra si hay al menos uno.
+  books: [] as Book[],
   projects: [
     {
       title: "Car Data Pipeline",
@@ -233,43 +175,43 @@ export const portfolio = {
       },
     },
     {
-      title: "Entorno reproducible",
-      slug: "entorno-reproducible",
+      title: "API de autenticación",
+      slug: "api-autenticacion-django",
       description: {
-        es: "Imagen lista para levantar el entorno de desarrollo.",
-        en: "Ready-to-use image for spinning up the development environment.",
+        es: "API REST con autenticación de usuarios construida con Django.",
+        en: "REST API with user authentication built with Django.",
       },
-      tech: "Docker",
-      repo: "https://github.com/CamasSaul/entorno-reproducible",
+      tech: "Django",
+      repo: "https://github.com/CamasSaul/api-autenticacion-django",
       about: {
         summary: {
-          es: "Entorno reproducible es una imagen lista para levantar el entorno de desarrollo. En lugar de instalar y configurar todo a mano en cada máquina, se obtiene un entorno completo e idéntico con un solo paso.",
-          en: "Entorno reproducible is a ready-to-use image for spinning up the development environment. Instead of installing and configuring everything by hand on each machine, you get a complete, identical environment in a single step.",
+          es: "API de autenticación es un servicio backend construido con Django que permite registrar usuarios, iniciar y cerrar sesión y proteger los endpoints que requieren una cuenta. Centraliza la gestión de identidades para que otras aplicaciones no tengan que implementarla por su cuenta.",
+          en: "Auth API is a backend service built with Django that lets users sign up, log in and out, and protects endpoints that require an account. It centralizes identity management so other applications don't have to implement it themselves.",
         },
         problem: {
-          es: "El clásico 'en mi máquina funciona': cada persona tiene versiones y configuraciones distintas, y montar el entorno desde cero cuesta tiempo y provoca fallos. Empaquetar el entorno elimina esas diferencias.",
-          en: "The classic 'it works on my machine': everyone has different versions and configurations, and setting up the environment from scratch costs time and causes failures. Packaging the environment removes those differences.",
+          es: "Implementar autenticación desde cero en cada aplicación es repetitivo y propenso a errores: hay que almacenar contraseñas de forma segura, gestionar sesiones o tokens y controlar quién puede acceder a cada recurso. Esta API concentra esa responsabilidad en un único servicio reutilizable.",
+          en: "Implementing authentication from scratch in every application is repetitive and error-prone: you have to store passwords securely, manage sessions or tokens and control who can access each resource. This API concentrates that responsibility in a single, reusable service.",
         },
         audience: {
-          es: "Pensado para equipos que quieren que todo el mundo trabaje exactamente con el mismo entorno y para que cualquier persona nueva pueda empezar a trabajar rápidamente.",
-          en: "Designed for teams that want everyone to work with exactly the same environment, and so anyone new can start working quickly.",
+          es: "Pensado para aplicaciones web o móviles que necesitan una base de autenticación fiable sin reinventarla, y para equipos que quieren separar la gestión de usuarios del resto de la lógica de negocio.",
+          en: "Designed for web or mobile applications that need a reliable authentication foundation without reinventing it, and for teams that want to separate user management from the rest of the business logic.",
         },
         howItWorks: {
-          es: "Todo lo necesario (lenguajes, dependencias y configuración) viene empaquetado dentro de una imagen. Se levanta tal cual, sin modificar nada del sistema anfitrión, y el entorno es igual en cualquier máquina.",
-          en: "Everything needed (languages, dependencies and configuration) comes packaged inside an image. It is started as-is, without touching anything on the host system, and the environment is the same on any machine.",
+          es: "Los usuarios se registran y sus contraseñas se guardan cifradas con el sistema de hashing de Django. Al iniciar sesión, el servicio valida las credenciales y entrega una sesión o token; a partir de ahí, cada petición protegida comprueba ese token y los permisos del usuario antes de responder.",
+          en: "Users sign up and their passwords are stored hashed using Django's hashing system. On login, the service validates the credentials and issues a session or token; from then on, each protected request checks that token and the user's permissions before responding.",
         },
         highlights: {
           es: [
-            "Entorno de desarrollo listo para usar.",
-            "Resultado idéntico en cualquier máquina.",
-            "No toca el sistema anfitrión.",
-            "Acelera la incorporación de nuevos miembros.",
+            "Registro e inicio de sesión de usuarios.",
+            "Contraseñas almacenadas de forma segura (hash).",
+            "Endpoints protegidos por autenticación.",
+            "Base reutilizable para otras aplicaciones.",
           ],
           en: [
-            "Ready-to-use development environment.",
-            "Identical result on any machine.",
-            "Doesn't touch the host system.",
-            "Speeds up onboarding of new members.",
+            "User sign-up and login.",
+            "Passwords stored securely (hashed).",
+            "Endpoints protected by authentication.",
+            "Reusable base for other applications.",
           ],
         },
       },
@@ -283,8 +225,11 @@ export const techIcons: Record<string, string> = {
   Docker: "/icons/tech/docker.svg",
   Python: "/icons/tech/python.svg",
   FastAPI: "/icons/tech/fastapi.svg",
+  Django: "/icons/tech/django.svg",
   PostgreSQL: "/icons/tech/postgresql.svg",
   Java: "/icons/tech/java.svg",
   "Spring Boot": "/icons/tech/springboot.svg",
   MongoDB: "/icons/tech/mongodb.svg",
+  MySQL: "/icons/tech/mysql.svg",
+  Ollama: "/icons/tech/ollama.svg",
 };

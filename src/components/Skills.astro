@@ -24,37 +24,41 @@ import { portfolio } from '../data/portfolio';
 			))}
 		</div>
 
-		<h3 class="category-title">
-			<span data-lang-es>&gt; Libros que he estudiado </span>
-			<span data-lang-en>&gt; Books I've studied </span>
-		</h3>
-		<div class="books-carousel" aria-roledescription="carousel" aria-label="Libros / Books">
-			<button class="carousel-arrow prev" type="button" aria-label="Anterior / Previous">
-				<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M15 4L7 12l8 8" /></svg>
-			</button>
-			<div class="books-viewport" tabindex="0" role="group" aria-label="Libros / Books">
-				<div class="books-track">
-					{[0, 1, 2].flatMap((copy) => portfolio.books.map((book, index) => (
-						<article class="book-card" data-copy={copy} data-index={index} tabindex={copy === 1 ? 0 : -1} aria-hidden={copy === 1 ? undefined : 'true'}>
-							<div class="book-cover">
-								<img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
-							</div>
-							<div class="book-body">
-								<h4 class="book-title">{book.title}</h4>
-								<p class="book-description">
-									<span data-lang-es>{book.description.es}</span>
-									<span data-lang-en>{book.description.en}</span>
-								</p>
-							</div>
-						</article>
-					)))}
+		{portfolio.books.length > 0 && (
+			<>
+				<h3 class="category-title">
+					<span data-lang-es>&gt; Libros que he estudiado </span>
+					<span data-lang-en>&gt; Books I've studied </span>
+				</h3>
+				<div class="books-carousel" aria-roledescription="carousel" aria-label="Libros / Books">
+					<button class="carousel-arrow prev" type="button" aria-label="Anterior / Previous">
+						<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M15 4L7 12l8 8" /></svg>
+					</button>
+					<div class="books-viewport" tabindex="0" role="group" aria-label="Libros / Books">
+						<div class="books-track">
+							{[0, 1, 2].flatMap((copy) => portfolio.books.map((book, index) => (
+								<article class="book-card" data-copy={copy} data-index={index} tabindex={copy === 1 ? 0 : -1} aria-hidden={copy === 1 ? undefined : 'true'}>
+									<div class="book-cover">
+										<img src={book.cover} alt={`Cover of ${book.title}`} loading="lazy" />
+									</div>
+									<div class="book-body">
+										<h4 class="book-title">{book.title}</h4>
+										<p class="book-description">
+											<span data-lang-es>{book.description.es}</span>
+											<span data-lang-en>{book.description.en}</span>
+										</p>
+									</div>
+								</article>
+							)))}
+						</div>
+					</div>
+					<button class="carousel-arrow next" type="button" aria-label="Siguiente / Next">
+						<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4l8 8-8 8" /></svg>
+					</button>
+					<div class="carousel-counter" aria-live="polite"></div>
 				</div>
-			</div>
-			<button class="carousel-arrow next" type="button" aria-label="Siguiente / Next">
-				<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4l8 8-8 8" /></svg>
-			</button>
-			<div class="carousel-counter" aria-live="polite"></div>
-		</div>
+			</>
+		)}
 	</div>
 </section>
 
