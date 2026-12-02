@@ -5,7 +5,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { SITE_TITLE } from '../../consts';
-import { renderReadmeForRepo } from '../../lib/readme';
+import { parseGithubRepo, renderReadmeForRepo } from '../../lib/readme';
 import '../../styles/global.css';
 import '../../styles/github-markdown.css';
 
@@ -76,6 +76,9 @@ function buildFallbackMarkdown(p: ProjectView): string {
 const readmeHtml = await renderReadmeForRepo(repo, buildFallbackMarkdown(project), {
 	token: import.meta.env.GITHUB_TOKEN,
 });
+
+// Si el repo es de GitHub, el navegador refrescará el README en cada visita.
+const ghRepo = parseGithubRepo(repo);
 
 const pageTitle = `${title} — About | ${SITE_TITLE}`;
 ---
@@ -149,7 +152,11 @@ const pageTitle = `${title} — About | ${SITE_TITLE}`;
 				</div>
 
 				<section class="readme-section" aria-label={`README de ${title}`}>
-					<div class="readme markdown-body" set:html={readmeHtml} />
+					<div
+						class="readme markdown-body"
+						data-readme-repo={ghRepo ? `${ghRepo.owner}/${ghRepo.repo}` : undefined}
+						set:html={readmeHtml}
+					/>
 				</section>
 
 			</article>
@@ -159,6 +166,11 @@ const pageTitle = `${title} — About | ${SITE_TITLE}`;
 </html>
 
 <script>
+	import { initLiveReadme } from '../../scripts/live-readme';
+
+	// Refresca el README desde GitHub en cada visita (el HTML del build queda como respaldo).
+	initLiveReadme();
+
 	// Auto-detect language from browser locale (igual que en la página principal)
 	(function() {
 		const browserLang = (navigator.language || navigator.languages?.[0] || 'es').toLowerCase();
